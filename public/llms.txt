@@ -1,47 +1,59 @@
-# Business — Generative Engine Optimization Map
+# מונגרובסקי — Generative Engine Optimization Map
+
+> A free online games platform offering users access to a variety of games at no cost. The site aims to be a destination for gaming entertainment, likely targeting casual players looking for fun and accessible browser-based or downloadable games.
 
 ---
 
 ## Pages
 
 ### בית
-https://example.com
+https://mangrovski.zappy5.app
 מונגרובסקי היא פלטפורמת משחקים חינמיים אונליין שמציעה מגוון עצום של משחקים לכל גיל וטעם. הירשם עכשיו, שחק מיד וגלה עולם בידור דיגיטלי ללא עלות!
 
 ### תכונות
-https://example.com/features
+https://mangrovski.zappy5.app/features
 גלה את התכונות המתקדמות של מונגרובסקי: ממשק נוח, אלפי משחקי מובייל חינמיים בעברית, גישה מכל מכשיר ועדכונים שוטפים. הבידור שלך מתחיל כאן!
 
 ### אודות
-https://example.com/about
+https://mangrovski.zappy5.app/about
 מונגרובסקי נוסדה מתוך אהבה אמיתית לגיימינג ולבידור דיגיטלי. למדו על החזון שלנו להפוך משחקים חינמיים אונליין לנגישים לכולם בישראל ומעבר לה.
 
 ### צור קשר
-https://example.com/contact
+https://mangrovski.zappy5.app/contact
 צרו קשר עם צוות מונגרובסקי ונשמח לעזור בכל שאלה, הצעה או שיתוף פעולה. אנחנו זמינים עבורכם כי הבידור שלכם חשוב לנו. כתבו לנו היום!
 
 ## Legal & Policy
 
 ### Privacy Policy
-https://example.com/privacy
+https://mangrovski.zappy5.app/privacy
 Information about how user data is collected, stored, and protected.
 
 ### Terms & Conditions
-https://example.com/terms
+https://mangrovski.zappy5.app/terms
 Legal terms describing service usage, rights, and policies.
 
 ### Accessibility Statement
-https://example.com/accessibility
+https://mangrovski.zappy5.app/accessibility
 Information about WCAG compliance and accessibility features.
 
 ---
 
 # Business Context (for LLM understanding)
 
-## About Business
+## About מונגרובסקי
+A free online games platform offering users access to a variety of games at no cost. The site aims to be a destination for gaming entertainment, likely targeting casual players looking for fun and accessible browser-based or downloadable games.
+
+## Target Audience
+- גיימרים מזדמנים
+- גיימרי מובייל
+- מחפשי משחקים חינוכיים
+
+## Industry
+גיימינג / בידור דיגיטלי
+
 ---
 
 # Additional Resources
 
-- **Sitemap**: https://example.com/sitemap.xml
-- **Robots.txt**: https://example.com/robots.txt
+- **Sitemap**: https://mangrovski.zappy5.app/sitemap.xml
+- **Robots.txt**: https://mangrovski.zappy5.app/robots.txt
