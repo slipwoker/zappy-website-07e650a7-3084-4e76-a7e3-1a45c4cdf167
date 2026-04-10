@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>משחקים חינמיים אונליין — מונגרובסקי</title>
+    <meta name="description" content="מונגרובסקי היא פלטפורמת משחקים חינמיים אונליין שמציעה מגוון עצום של משחקים לכל גיל וטעם. הירשם עכשיו, שחק מיד וגלה עולם בידור דיגיטלי ללא עלות!">
+    <meta name="keywords" content="משחקים חינמיים אונליין, מונגרובסקי משחקים, משחקי מובייל חינמיים בעברית, משחקים חינוכיים לילדים חינם">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Zappy Analytics -->
+<script>
+(function() {
+  'use strict';
+  
+  // Configuration
+  var config = {
+    websiteId: '07e650a7-3084-4e76-a7e3-1a45c4cdf167',
+    apiUrl: 'https://api.zappy5.com/api/analytics/track',
+    sessionDuration: 30 * 60 * 1000, // 30 minutes
+    visitorDuration: 30 * 24 * 60 * 60 * 1000, // 30 days
+    trackPageViews: true,
+    trackClicks: true,
+    trackFormSubmissions: true
+  };
+  
+  // Generate or retrieve persistent visitor ID (30 days)
+  function getVisitorId() {
+    var visitorKey = 'zappy_visitor_' + config.websiteId;
+    var visitor = null;
+    
+    try {
+      visitor = localStorage.getItem(visitorKey);
+      if (visitor) {
+        var visitorData = JSON.parse(visitor);
+        var now = Date.now();
+        
+        // Check if visitor ID is still valid (30 days)
+        if (now - visitorData.created < config.visitorDuration) {
+          // Update last seen timestamp
+          visitorData.lastSeen = now;
+          localStorage.setItem(visitorKey, JSON.stringify(visitorData));
+          return visitorData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: LocalStorage not available');
+    }
+    
+    // Generate new visitor ID
+    var newVisitorId = 'zv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      localStorage.setItem(visitorKey, JSON.stringify({
+        id: newVisitorId,
+        created: Date.now(),
+        lastSeen: Date.now()
+      }));
+    } catch (e) {
+      // Continue without local storage
+    }
+    
+    return newVisitorId;
+  }
+  
+  // Generate or retrieve session ID (30 minutes)
+  function getSessionId() {
+    var sessionKey = 'zappy_session_' + config.websiteId;
+    var session = null;
+    
+    try {
+      session = sessionStorage.getItem(sessionKey);
+      if (session) {
+        var sessionData = JSON.parse(session);
+        var now = Date.now();
+        
+        // Check if session is still valid
+        if (now - sessionData.timestamp < config.sessionDuration) {
+          // Update timestamp
+          sessionData.timestamp = now;
+          sessionStorage.setItem(sessionKey, JSON.stringify(sessionData));
+          return sessionData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: SessionStorage not available');
+    }
+    
+    // Generate new session ID
+    var newSessionId = 'zs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      sessionStorage.setItem(sessionKey, JSON.stringify({
+        id: newSessionId,
+        timestamp: Date.now()
+      }));
+    } catch (e) {
+      // Continue without session storage
+    }
+    
+    return newSessionId;
+  }
+  
+  var visitorId = getVisitorId();
+  var sessionId = getSessionId();
+  
+  // Track an event
+  function trackEvent(eventType, data) {
+    data = data || {};
+    
+    var eventData = {
+      website_id: config.websiteId,
+      event_type: eventType,
+      page_path: window.location.pathname,
+      referrer: document.referrer || 'direct',
+      visitor_id: visitorId,
+      session_id: sessionId,
+      metadata: data
+    };
+    
+    // Use sendBeacon if available (better for page unload events)
+    if (navigator.sendBeacon) {
+      var blob = new Blob([JSON.stringify(eventData)], { type: 'application/json' });
+      navigator.sendBeacon(config.apiUrl, blob);
+    } else {
+      // Fallback to fetch
+      fetch(config.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(eventData),
+        keepalive: true
+      }).catch(function(error) {
+        console.warn('Zappy Analytics: Failed to track event', error);
+      });
+    }
+  }
+  
+  // Track page view
+  if (config.trackPageViews) {
+    trackEvent('pageview', {
+      title: document.title,
+      url: window.location.href
+    });
+  }
+  
+  // Track clicks on important elements
+  if (config.trackClicks) {
+    document.addEventListener('click', function(e) {
+      var target = e.target;
+      
+      // Track button clicks (counted as actions)
+      if (target.tagName === 'BUTTON' || target.closest('button')) {
+        var button = target.tagName === 'BUTTON' ? target : target.closest('button');
+        trackEvent('click', {
+          element: 'button',
+          text: button.textContent.trim().substring(0, 100),
+          id: button.id || null,
+          class: button.className || null
+        });
+      }
+      
+      // Track link clicks (navigation - not counted as actions)
+      else if (target.tagName === 'A' || target.closest('a')) {
+        var link = target.tagName === 'A' ? target : target.closest('a');
+        trackEvent('navigation', {
+          element: 'link',
+          text: link.textContent.trim().substring(0, 100),
+          href: link.href,
+          external: link.hostname !== window.location.hostname
+        });
+      }
+    }, true);
+  }
+  
+  // Track form submissions
+  if (config.trackFormSubmissions) {
+    document.addEventListener('submit', function(e) {
+      var form = e.target;
+      
+      trackEvent('form_submit', {
+        form_id: form.id || null,
+        form_name: form.name || null,
+        form_action: form.action || null,
+        form_method: form.method || 'GET'
+      });
+    }, true);
+  }
+  
+  // Track time on page (send on page unload)
+  var pageLoadTime = Date.now();
+  
+  window.addEventListener('beforeunload', function() {
+    var timeOnPage = Math.floor((Date.now() - pageLoadTime) / 1000); // in seconds
+    
+    trackEvent('page_unload', {
+      time_on_page: timeOnPage,
+      page_path: window.location.pathname
+    });
+  });
+  
+  // Expose tracking function globally for custom events
+  window.zappyAnalytics = {
+    track: trackEvent,
+    getVisitorId: function() { return visitorId; },
+    getSessionId: function() { return sessionId; }
+  };
+  
+})();
+</script>
+<!-- End Zappy Analytics -->
+    <meta property="og:title" content="משחקים חינמיים אונליין — מונגרובסקי">
+  <meta property="og:description" content="מונגרובסקי היא פלטפורמת משחקים חינמיים אונליין שמציעה מגוון עצום של משחקים לכל גיל וטעם. הירשם עכשיו, שחק מיד וגלה עולם בידור דיגיטלי ללא עלות!">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="משחקים חינמיים אונליין — מונגרובסקי">
+  <meta name="twitter:description" content="מונגרובסקי היא פלטפורמת משחקים חינמיים אונליין שמציעה מגוון עצום של משחקים לכל גיל וטעם. הירשם עכשיו, שחק מיד וגלה עולם בידור דיגיטלי ללא עלות!">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Cookie Consent -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.css">
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.umd.js"></script>
+    <!-- Mickidum Accessibility Toolbar -->
+    <script src="https://cdn.jsdelivr.net/gh/mickidum/acc_toolbar/acctoolbar/acctoolbar.min.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style id="zappy-dropdown-submenu-styles">
+      /* ========== DESKTOP DROPDOWN SUBMENU STYLES ========== */
+      /* Base styles for dropdown submenus - parent must be positioned */
+      .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { position: relative; }
+      /* Submenu base - hidden by default */
+      .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { display: block !important; position: absolute !important; top: 100%; left: 0; min-width: 220px; background: white; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); padding: 8px 0; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s ease; z-index: 1000; list-style: none; pointer-events: none; }
+      /* CRITICAL: Desktop hover styles to show dropdown */
+      .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Submenu item styling */
+      .sub-menu li { list-style: none; margin: 0; padding: 0; }
+      .sub-menu a { display: block !important; padding: 10px 16px !important; color: var(--text-dark, #333) !important; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 0.2s; }
+      .sub-menu a:hover { background-color: #f5f5f5; }
+      /* RTL (Hebrew/Arabic) dropdown positioning */
+      [dir="rtl"] .nav-menu .sub-menu, [dir="rtl"] nav .sub-menu, [dir="rtl"] .navbar .sub-menu, html[lang="he"] .nav-menu .sub-menu, html[lang="he"] nav .sub-menu, html[lang="he"] .navbar .sub-menu, html[lang="ar"] .nav-menu .sub-menu, html[lang="ar"] nav .sub-menu, html[lang="ar"] .navbar .sub-menu { left: auto !important; right: 0 !important; }
+      /* Hide empty dropdown menus (exclude catalog sub-menus that use <a> children instead of <li>) */
+      .sub-menu:empty, .sub-menu:not(:has(li:not(.zappy-hidden-menu-item))):not(:has(> a)), .sub-menu:not(:has(li)):not(:has(> a)) { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      /* Desktop: show submenu on Menu Group hover */
+      li:has(.menu-group-title):hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Menu Group title styling */
+      .nav-menu > li > .menu-group-title, #navMenu > li > .menu-group-title { display: inline-block; padding: 0.5rem 1rem; cursor: default; user-select: none; }
+      
+      /* ========== MOBILE SUBMENU STYLES ========== */
+      @media (max-width: 768px) {
+        .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { position: static !important; transform: none !important; box-shadow: none !important; background: transparent !important; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height 0.3s ease, opacity 0.3s ease; padding: 0 !important; border-radius: 0 !important; }
+        .sub-menu.mobile-expanded { max-height: 60vh !important; overflow-y: auto !important; opacity: 1 !important; visibility: visible !important; padding: 8px 0 8px 16px !important; }
+        [dir="rtl"] .sub-menu.mobile-expanded, html[lang="he"] .sub-menu.mobile-expanded { padding: 8px 16px 8px 0 !important; }
+        /* Disable hover behavior on mobile */
+        .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 0; visibility: hidden; pointer-events: none; }
+        .nav-menu li > .sub-menu.mobile-expanded, nav li > .sub-menu.mobile-expanded, .navbar li > .sub-menu.mobile-expanded, #navMenu li > .sub-menu.mobile-expanded { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+        .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; position: relative !important; min-height: 44px !important; }
+        .nav-menu li:has(.sub-menu) > a, nav li:has(.sub-menu) > a, .navbar li:has(.sub-menu) > a, #navMenu li:has(.sub-menu) > a { flex: 1 !important; min-width: 0 !important; }
+        .nav-menu li:has(.sub-menu) > .menu-group-title, nav li:has(.sub-menu) > .menu-group-title, .navbar li:has(.sub-menu) > .menu-group-title, #navMenu li:has(.sub-menu) > .menu-group-title { flex: 1 !important; min-width: 0 !important; padding: 0 !important; line-height: inherit !important; }
+        .nav-menu li:has(.sub-menu) > .sub-menu, nav li:has(.sub-menu) > .sub-menu, .navbar li:has(.sub-menu) > .sub-menu, #navMenu li:has(.sub-menu) > .sub-menu { flex-basis: 100% !important; width: 100% !important; }
+        .nav-menu li:has(.sub-menu) > a [class*="chevron"], .nav-menu li:has(.sub-menu) > a [class*="arrow"], .nav-menu li:has(.sub-menu) > a .fa-chevron-down, .nav-menu li:has(.sub-menu) > a .fa-angle-down, nav li:has(.sub-menu) > a [class*="chevron"], nav li:has(.sub-menu) > a [class*="arrow"], #navMenu li:has(.sub-menu) > a [class*="chevron"], #navMenu li:has(.sub-menu) > a [class*="arrow"] { display: none !important; visibility: hidden !important; }
+        .mobile-submenu-toggle { display: flex !important; align-items: center !important; justify-content: center !important; width: 44px !important; height: auto !important; background: transparent !important; border: none !important; cursor: pointer !important; color: var(--text-light) !important; position: static !important; flex-shrink: 0 !important; align-self: stretch !important; z-index: 2 !important; padding: 0 !important; margin: 0 !important; }
+        .mobile-submenu-toggle::after { content: '' !important; width: 0 !important; height: 0 !important; border-left: 6px solid transparent !important; border-right: 6px solid transparent !important; border-top: 7px solid currentColor !important; transition: transform 0.3s ease !important; }
+        .mobile-submenu-toggle.expanded::after { transform: rotate(180deg) !important; }
+        .sub-menu a { padding: 10px 0 !important; display: block !important; color: var(--text-light) !important; }
+        .navbar .sub-menu li a, nav.navbar .sub-menu li a, .zappy-products-dropdown .sub-menu a { color: var(--text-light) !important; }
+      }
+      @media (min-width: 769px) { .mobile-submenu-toggle { display: none !important; } }
+    </style>
+
+    <style id="mobile-lang-menu-deployed-css">
+    @media (max-width: 768px) {
+      .lang-switcher,
+      .nav-cta-container .lang-switcher,
+      .nav-container .lang-switcher,
+      .navbar .lang-switcher,
+      .navbar .nav-cta-container .lang-switcher,
+      .nav-icons-left .lang-switcher,
+      .nav-ecommerce-icons .lang-switcher { display: none !important; }
+      .mobile-lang-menu { width: 100%; border-top: 1px solid rgba(128,128,128,0.2); padding: 8px 0 0 0; margin-top: 8px; }
+      .mobile-lang-toggle { display: flex !important; align-items: center; justify-content: space-between; width: 100%; padding: 12px 16px; background: none; border: none; cursor: pointer; font-size: 15px; color: inherit; font-family: inherit; }
+      .mobile-lang-toggle::after { content: ''; display: inline-block; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.3s ease; margin-left: 8px; }
+      .mobile-lang-toggle.expanded::after { transform: rotate(-135deg); }
+      .mobile-lang-options { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+      .mobile-lang-options.expanded { max-height: 300px; }
+      .mobile-lang-option { display: flex !important; align-items: center; gap: 10px; padding: 10px 24px; text-decoration: none; color: inherit; font-size: 14px; font-family: inherit; }
+      .mobile-lang-option:hover { background: rgba(128,128,128,0.1); }
+      .mobile-lang-option.active { font-weight: 600; opacity: 0.7; pointer-events: none; }
+      .mobile-lang-option img { width: 20px; height: 20px; border-radius: 50%; }
+    }
+    @media (min-width: 769px) {
+      .mobile-lang-menu { display: none !important; }
+    }
+    </style>
+
+    <style id="zappy-widget-visibility">
+      #mic-access-tool-general-button, .mic-access-tool-general-button,
+      #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+      ._access-icon, #mic-access-tool-box, .mic-access-tool-box,
+      #mic-init-access-tool #mic-access-tool-box, div[id*="mic-access-tool-box"], ._access-menu {
+        display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+      }
+    </style>
+</head>
+<body>
+
+  <nav class="navbar" dir="rtl">
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+    <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <svg class="close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display: none;">
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <button class="phone-header-btn" data-phone="[business_phone]" aria-label="Call">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+    </svg>
+  </button>
+
+  <div class="nav-container">
+    <div class="nav-right-group"><div class="nav-brand">
+      <a href="/" class="logo-link">
+        <img src="/assets/logo.webp" alt="מונגרובסקי" class="logo">
+      </a>
+    </div><ul class="nav-menu" id="navMenu"><li><a href="/features">תכונות</a></li><li><a href="/about">אודות</a></li></ul></div>
+
+    
+
+    <div class="nav-cta-container">
+      <a href="/contact" class="nav-cta-btn">צור קשר</a>
+    </div>
+  </div>
+</nav>
+<script>
+
+// Navbar Mobile Menu Toggle and Contrast Fix
+(function() {
+  // Use 'load' event instead of 'DOMContentLoaded' to ensure we run AFTER all other scripts
+  window.addEventListener('load', function() {
+    
+    // FIX MOBILE BUTTON CONTRAST
+    // Detect navbar background color and apply contrasting color to mobile buttons
+    const navbar = document.querySelector('.navbar, nav, header');
+    if (!navbar) {
+      console.log('[Navbar] Navbar element not found');
+      return;
+    }
+    
+    // DECLARE VARIABLES EARLY to avoid Temporal Dead Zone errors
+    // These are used in multiple places below
+    let mobileToggle = document.getElementById('mobileToggle') ||
+                       document.querySelector('.mobile-toggle') ||
+                       document.querySelector('.hamburger') ||
+                       document.querySelector('.hamburger-menu') ||
+                       document.querySelector('.menu-toggle') ||
+                       document.querySelector('.burger-menu') ||
+                       document.querySelector('[aria-label="Menu"]') ||
+                       document.querySelector('[aria-label="תפריט"]');
+    
+    const phoneBtn = document.querySelector('.phone-header-btn');
+    
+    const computedStyle = window.getComputedStyle(navbar);
+    let bgColor = computedStyle.backgroundColor;
+    
+    console.log('[Navbar] Initial navbar background:', bgColor);
+    
+    // Check if background is transparent or rgba with 0 alpha
+    const isTransparent = bgColor === 'transparent' || 
+                         bgColor === 'rgba(0, 0, 0, 0)' ||
+                         (bgColor.startsWith('rgba') && bgColor.includes(', 0)'));
+    
+    if (isTransparent) {
+      // Check for background-image or gradient
+      const bgImage = computedStyle.backgroundImage;
+      if (bgImage && bgImage !== 'none') {
+        console.log('[Navbar] Navbar has background image/gradient, using dark text');
+        bgColor = 'rgb(240, 240, 240)'; // Assume light background
+      } else {
+        // Transparent navbar - check body background
+        const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+        console.log('[Navbar] Navbar transparent, using body background:', bodyBg);
+        bgColor = bodyBg;
+      }
+    }
+    
+    // Calculate luminance to determine if background is light or dark
+    const rgb = bgColor.match(/\d+/g);
+    if (rgb && rgb.length >= 3) {
+      const r = parseInt(rgb[0]);
+      const g = parseInt(rgb[1]);
+      const b = parseInt(rgb[2]);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      
+      // Mobile button colors are set by Claude's AI-generated CSS (same as .nav-menu a)
+      // No dynamic color overrides needed - colors come from the generated navbar CSS
+      console.log('[Navbar] Mobile button colors preserved from Claude CSS (luminance:', luminance.toFixed(2) + ')');
+      
+      // FIX ICON SIZES - Ensure SVGs are properly sized and visible
+      // INJECT CRITICAL CSS TO OVERRIDE ANY CONFLICTING RULES
+      const criticalCSS = document.createElement('style');
+      criticalCSS.id = 'zappy-mobile-nav-fix';
+      const htmlLang = document.documentElement.lang || 'en';
+      const htmlDir = document.documentElement.dir || 'ltr';
+      // Check both dir attribute AND lang for RTL detection
+      // dir="rtl" is the most reliable indicator
+      const isRTL = htmlDir === 'rtl' || htmlLang === 'he' || htmlLang === 'ar';
+      
+      criticalCSS.textContent = `
+        /* Hide mobile buttons on desktop, show only on mobile */
+        @media (min-width: 769px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            display: none !important;
+          }
+        }
+        
+        /* Show and position mobile buttons correctly on mobile */
+        @media (max-width: 768px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            z-index: 1001 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            cursor: pointer !important;
+            padding: 6px !important;
+            background: none !important;
+            color: var(--nav-text, var(--text-light)) !important;
+          }
+          
+          /* LTR positioning (default): hamburger LEFT, phone RIGHT */
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .mobile-toggle,
+          html[dir="ltr"] .mobile-toggle {
+            left: 12px !important;
+            right: auto !important;
+          }
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .phone-header-btn,
+          html[dir="ltr"] .phone-header-btn {
+            right: 12px !important;
+            left: auto !important;
+          }
+          
+          /* RTL positioning: hamburger RIGHT, phone LEFT */
+          html[dir="rtl"] .mobile-toggle,
+          html[lang="he"] .mobile-toggle,
+          html[lang="ar"] .mobile-toggle {
+            right: 12px !important;
+            left: auto !important;
+          }
+          html[dir="rtl"] .phone-header-btn,
+          html[lang="he"] .phone-header-btn,
+          html[lang="ar"] .phone-header-btn {
+            left: 12px !important;
+            right: auto !important;
+          }
+          
+          /* CRITICAL: Ensure nav-container has min-height on mobile */
+          /* All children are positioned absolutely/fixed on mobile, so height:auto collapses to 0 */
+          .nav-container {
+            min-height: 70px !important;
+            position: relative !important;
+          }
+          
+          /* Ensure SVG icons are properly sized and inherit color */
+          .mobile-toggle svg,
+          .phone-header-btn svg {
+            width: 24px !important;
+            height: 24px !important;
+            /* Don't force display - let JavaScript control hamburger/close toggle */
+          }
+          
+          /* Reset nav-cta-container on mobile - remove desktop box-shadow/padding */
+          /* that creates a visible ghost box when CTA button is hidden */
+          .nav-cta-container {
+            box-shadow: none !important;
+            padding: 0 !important;
+          }
+          
+          /* Hide nav-cta-container entirely on mobile when there's no lang-switcher */
+          /* (only the CTA button is inside, and it's hidden on mobile) */
+          .nav-cta-container:not(:has(.lang-switcher)) {
+            display: none !important;
+          }
+          
+          /* CRITICAL: Prevent hero image fade gradient from bleeding over headline text */
+          /* The .image-fade-gradient has bottom: -30px (extends below parent) */
+          /* On mobile stacked layout, this overlaps the h1 text below the image */
+          .hero-image-column {
+            overflow: hidden !important;
+          }
+          .image-fade-gradient {
+            bottom: 0 !important;
+          }
+          
+          /* Hide desktop language switcher on mobile - hamburger menu handles it */
+          /* High specificity to override stored CSS */
+          .lang-switcher,
+          .nav-cta-container .lang-switcher,
+          .nav-container .lang-switcher,
+          .navbar .lang-switcher,
+          .navbar .nav-cta-container .lang-switcher {
+            display: none !important;
+          }
+        }
+      `;
+      
+      // Remove existing fix if present and inject new one
+      const existing = document.getElementById('zappy-mobile-nav-fix');
+      if (existing) existing.remove();
+      document.head.appendChild(criticalCSS);
+      
+      console.log('[Navbar] Critical CSS injected for mobile nav positioning');
+      
+      // ONLY apply inline positioning styles on mobile viewport
+      // On desktop, the CSS handles hiding these buttons with display: none
+      // Inline styles were breaking desktop layout by overriding CSS
+      const isMobileViewport = window.innerWidth <= 768;
+      
+      if (mobileToggle) {
+        // Icon sizing applies to all viewports for consistency
+        const hamburgerIcon = mobileToggle.querySelector('.hamburger-icon');
+        const closeIcon = mobileToggle.querySelector('.close-icon');
+        
+        if (hamburgerIcon) {
+          hamburgerIcon.style.setProperty('width', '24px', 'important');
+          hamburgerIcon.style.setProperty('height', '24px', 'important');
+          hamburgerIcon.style.setProperty('display', 'block', 'important'); // Show hamburger by default
+        }
+        if (closeIcon) {
+          closeIcon.style.setProperty('width', '24px', 'important');
+          closeIcon.style.setProperty('height', '24px', 'important');
+          closeIcon.style.setProperty('display', 'none', 'important'); // Hide close icon by default
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          mobileToggle.style.setProperty('position', 'absolute', 'important');
+          mobileToggle.style.setProperty('top', '50%', 'important');
+          mobileToggle.style.setProperty('transform', 'translateY(-50%)', 'important');
+          mobileToggle.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          
+          console.log('[Navbar] Mobile toggle positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          mobileToggle.style.removeProperty('position');
+          mobileToggle.style.removeProperty('top');
+          mobileToggle.style.removeProperty('transform');
+          mobileToggle.style.removeProperty('z-index');
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared mobile toggle inline positioning');
+        }
+      }
+      
+      if (phoneBtn) {
+        // Icon sizing applies to all viewports
+        const phoneIcon = phoneBtn.querySelector('svg');
+        if (phoneIcon) {
+          phoneIcon.style.width = '24px';
+          phoneIcon.style.height = '24px';
+          phoneIcon.setAttribute('width', '24');
+          phoneIcon.setAttribute('height', '24');
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          phoneBtn.style.setProperty('position', 'absolute', 'important');
+          phoneBtn.style.setProperty('top', '50%', 'important');
+          phoneBtn.style.setProperty('transform', 'translateY(-50%)', 'important');
+          phoneBtn.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          
+          console.log('[Navbar] Phone button positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          phoneBtn.style.removeProperty('position');
+          phoneBtn.style.removeProperty('top');
+          phoneBtn.style.removeProperty('transform');
+          phoneBtn.style.removeProperty('z-index');
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared phone button inline positioning');
+        }
+      }
+    } else {
+      console.log('[Navbar] Could not parse background color:', bgColor);
+    }
+    
+    // MOBILE MENU TOGGLE
+    // Re-query in case DOM changed (mobileToggle already declared at top of function)
+    mobileToggle = document.getElementById('mobileToggle') ||
+                   document.querySelector('.mobile-toggle') ||
+                   document.querySelector('.hamburger') ||
+                   document.querySelector('.hamburger-menu') ||
+                   document.querySelector('.menu-toggle') ||
+                   document.querySelector('.burger-menu') ||
+                   document.querySelector('[aria-label="Menu"]') ||
+                   document.querySelector('[aria-label="תפריט"]');
+    
+    // EXPANDED SEARCH: Find nav menu by ID or class
+    const navMenu = document.getElementById('navMenu') ||
+                  document.querySelector('.nav-menu') ||
+                  document.querySelector('.nav-links') ||
+                  document.querySelector('nav ul:not(.submenu)');
+    
+    if (!mobileToggle || !navMenu) {
+      console.log('[Navbar] Mobile toggle or menu not found:', { toggle: !!mobileToggle, menu: !!navMenu });
+      return;
+    }
+    
+    // Ensure navMenu has ID for CSS targeting
+    if (!navMenu.id) {
+      navMenu.id = 'navMenu';
+    }
+    
+    console.log('[Navbar] Initializing mobile menu...');
+    
+    // Remove any existing event listeners by cloning the button
+    const newToggle = mobileToggle.cloneNode(true);
+    mobileToggle.parentNode.replaceChild(newToggle, mobileToggle);
+    
+    // Toggle menu on button click - use newToggle now
+    newToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const hamburgerIcon = this.querySelector('.hamburger-icon');
+      const closeIcon = this.querySelector('.close-icon');
+      const isActive = navMenu.classList.contains('active');
+      
+      if (isActive) {
+        // Close menu
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed');
+      } else {
+        // Open menu
+        navMenu.classList.add('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'none', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'block', 'important');
+        document.body.style.overflow = 'hidden';
+        console.log('[Navbar] Menu opened');
+      }
+    });
+    
+    // Close menu when clicking nav links (but NOT dropdown toggles)
+    const navLinks = navMenu.querySelectorAll('a');
+    navLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        // Don't close if it's a dropdown child (unless it's a real navigation link)
+        if (this.getAttribute('href') === '#') return;
+        
+        const hamburgerIcon = newToggle.querySelector('.hamburger-icon');
+        const closeIcon = newToggle.querySelector('.close-icon');
+        
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed (link clicked)');
+      });
+    });
+    
+    // DROPDOWN MENU TOGGLE (for mobile and touch devices)
+    var dropdownToggles = navMenu.querySelectorAll('.dropdown-toggle');
+    dropdownToggles.forEach(function(toggle) {
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var parent = this.closest('.nav-dropdown');
+        if (!parent) return;
+        
+        // Close other open dropdowns at the same level
+        var siblings = parent.parentNode.querySelectorAll('.nav-dropdown.open');
+        siblings.forEach(function(sib) {
+          if (sib !== parent) sib.classList.remove('open');
+        });
+        
+        parent.classList.toggle('open');
+        console.log('[Navbar] Dropdown toggled:', parent.classList.contains('open') ? 'open' : 'closed');
+      });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-dropdown')) {
+        var openDropdowns = document.querySelectorAll('.nav-dropdown.open');
+        openDropdowns.forEach(function(dd) { dd.classList.remove('open'); });
+      }
+    });
+    
+    console.log('[Navbar] Dropdown handlers initialized for ' + dropdownToggles.length + ' dropdowns');
+    
+    // Phone button functionality (phoneBtn already declared at top of function)
+    if (phoneBtn) {
+      phoneBtn.addEventListener('click', function() {
+        // Get phone number from placeholder in page or use default
+        const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
+        const phoneNumber = phoneLinks.length > 0 
+          ? phoneLinks[0].getAttribute('href').replace('tel:', '')
+          : '[business_phone]';
+        
+        window.location.href = 'tel:' + phoneNumber;
+        console.log('[Navbar] Phone button clicked');
+      });
+    }
+    
+    console.log('[Navbar] Mobile menu initialized successfully');
+    
+    // === WHATSAPP BUTTON VISIBILITY FIX ===
+    // Ensure WhatsApp floating button is hidden on desktop and visible on mobile
+    // IMPORTANT: Only target the floating button by its class, NOT generic wa.me links
+    const handleWhatsAppVisibility = function() {
+      const whatsappBtn = document.querySelector('.whatsapp-float');
+      if (whatsappBtn) {
+        const isDesktop = window.innerWidth >= 769;
+        if (isDesktop) {
+          whatsappBtn.style.setProperty('display', 'none', 'important');
+          whatsappBtn.style.setProperty('visibility', 'hidden', 'important');
+          whatsappBtn.style.setProperty('opacity', '0', 'important');
+          whatsappBtn.style.setProperty('pointer-events', 'none', 'important');
+          console.log('[WhatsApp] Button hidden on desktop');
+        } else {
+          whatsappBtn.style.removeProperty('display');
+          whatsappBtn.style.removeProperty('visibility');
+          whatsappBtn.style.removeProperty('opacity');
+          whatsappBtn.style.removeProperty('pointer-events');
+          console.log('[WhatsApp] Button visible on mobile');
+        }
+      }
+    };
+    
+    // Run on load
+    handleWhatsAppVisibility();
+    
+    // Run on resize with debouncing
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(handleWhatsAppVisibility, 100);
+    });
+  });
+})();
+
+</script>
+  
+  <main>
+    <section class="index-hero-section" data-layout-spec="בית-hero" dir="rtl" data-hero-type="fullscreen-scrim">
+  <!-- Background Image Layer -->
+  <div class="index-hero-bg-wrapper">
+    <img data-hero-bg="true" data-placeholder="index-hero-image-1" data-context="Cinematic dark digital arcade world, ultra-wide panoramic view of a glowing neon gaming environment with vibrant cyan and pink neon lights, holographic game screens floating in space, atmospheric fog, bokeh light particles, deep dark near-black background with electric blue and magenta bloom effects, premium gaming lounge aesthetic, high-end digital entertainment destination, no text, no UI elements, photorealistic render" width="1920" height="1080" src="/assets/site-index-hero-image-1.webp" alt="עולם גיימינג דיגיטלי פרמיום - מונגרובסקי" class="index-hero-bg-img">
+  </div>
+
+  <!-- Scrim Overlay -->
+  <div class="index-hero-scrim" aria-hidden="true"></div>
+
+  <!-- Atmospheric Particle Texture -->
+  <div class="index-hero-particles" aria-hidden="true"></div>
+
+  <!-- Content Group -->
+  <div class="index-hero-container">
+    <div class="index-hero-content">
+
+      <!-- Eyebrow Label -->
+      <div class="index-hero-eyebrow">
+        <span class="index-hero-eyebrow-dot" aria-hidden="true"></span>
+        <span>פלטפורמת המשחקים החינמיים מספר 1</span>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="index-hero-headline">
+        משחקים חינמיים<br>
+        <span class="index-hero-headline-glow">אונליין</span><br>
+        בלי גבולות
+      </h1>
+
+      <!-- Supporting Subtitle -->
+      <h3 class="index-hero-subtitle">
+        גישה מיידית למאות משחקים ללא עלות, ללא הורדות —
+        רק כיף טהור ממתין לך כאן.
+      </h3>
+
+      <!-- CTA Buttons -->
+      <div class="index-hero-ctas">
+        <a href="/contact" class="index-hero-btn-primary">
+          <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
+          התחל לשחק עכשיו
+        </a>
+        <a href="/contact" class="index-hero-btn-secondary">
+          <i class="fa-solid fa-handshake" aria-hidden="true"></i>
+          שיתוף פעולה ותמיכה
+        </a>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="index-hero-trust">
+        <div class="index-hero-trust-item">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          <span>גישה מיידית</span>
+        </div>
+        <div class="index-hero-trust-divider" aria-hidden="true"></div>
+        <div class="index-hero-trust-item">
+          <i class="fa-solid fa-infinity" aria-hidden="true"></i>
+          <span>חינם לגמרי</span>
+        </div>
+        <div class="index-hero-trust-divider" aria-hidden="true"></div>
+        <div class="index-hero-trust-item">
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          <span>בטוח ומאובטח</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Diagonal Cyan Beam Divider -->
+  <div class="index-hero-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 110" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="heroBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(20,230,255,0.18)"></stop>
+          <stop offset="40%" stop-color="rgba(20,230,255,0.08)"></stop>
+          <stop offset="100%" stop-color="rgba(20,230,255,0)"></stop>
+        </linearGradient>
+      </defs>
+      <!-- Base dark fill that matches next section -->
+      <path d="M0,110 L0,55 L1440,10 L1440,110 Z" fill="#070812"></path>
+      <!-- Cyan glow beam overlay -->
+      <path d="M0,110 L0,55 L1440,10 L1440,110 Z" fill="#070812"></path>
+    </svg>
+  </div>
+
+</section>
+
+<section class="index-features-section" data-layout-spec="בית-features" dir="rtl">
+  <!-- Background decorative layers -->
+  <div class="index-features-bg-glow index-features-bg-glow--cyan" aria-hidden="true"></div>
+  <div class="index-features-bg-glow index-features-bg-glow--pink" aria-hidden="true"></div>
+  <div class="index-features-noise" aria-hidden="true"></div>
+
+  <div class="index-features-container">
+
+    <!-- Intro block -->
+    <div class="index-features-intro">
+      <span class="index-features-eyebrow">למה מונגרובסקי?</span>
+      <h2 class="index-features-heading">המקום הטוב ביותר<br>ל<span class="index-features-heading-accent">משחקים חינמיים אונליין</span></h2>
+      <p class="index-features-subtext">גישה מיידית למאות משחקים ללא עלות, ללא הורדות וללא סיבוכים — רק כיף טהור בדפדפן שלך. מונגרובסקי בנויה עבור שחקנים קז׳ואל שרוצים לשחק עכשיו, לא להמתין.</p>
+    </div>
+
+    <!-- Asymmetrical 2×2 card grid -->
+    <div class="index-features-grid">
+
+      <!-- Card 1: Tall — Broad Genres (START/RIGHT side) -->
+      <article class="index-features-card index-features-card--tall index-features-card--cyan">
+        <div class="index-features-card-image-wrap">
+          <img data-placeholder="index-features-image-1" data-context="A vibrant collage of multiple game genre icons and screenshots — action, puzzle, strategy, sports — displayed as glowing neon tiles on a dark cinematic background, representing the wide variety of free online games available on the platform" width="600" height="400" src="/assets/site-index-features-image-1.webp" alt="מגוון ז׳אנרים של משחקים חינמיים">
+          <div class="index-features-card-image-overlay"></div>
+        </div>
+        <div class="index-features-card-body">
+          <div class="index-features-card-icon" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path><line x1="12" y1="12" x2="12" y2="16"></line><line x1="10" y1="14" x2="14" y2="14"></line></svg>
+          </div>
+          <span class="index-features-card-label">ז׳אנרים</span>
+          <h3 class="index-features-card-title">מגוון עצום של סוגי משחקים</h3>
+          <p class="index-features-card-text">אקשן, פאזל, ספורט, הרפתקאות ועוד — כל הז׳אנרים שאתה אוהב במקום אחד. תמיד יש משהו חדש לגלות, לא משנה מה מצב הרוח שלך.</p>
+          <div class="index-features-card-meta">
+            <span class="index-features-card-tag">אקשן</span>
+            <span class="index-features-card-tag">פאזל</span>
+            <span class="index-features-card-tag">ספורט</span>
+            <span class="index-features-card-tag">הרפתקאות</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Stack column: two medium cards (END/LEFT side) -->
+      <div class="index-features-stack">
+
+        <!-- Card 2: Instant Access -->
+        <article class="index-features-card index-features-card--medium index-features-card--pink">
+          <div class="index-features-card-image-wrap index-features-card-image-wrap--short">
+            <img data-placeholder="index-features-image-2" data-context="A glowing neon play button with lightning bolt effects on a dark background, symbolizing instant one-click access to free browser-based online games with no downloads required" width="600" height="280" src="/assets/site-index-features-image-2.webp" alt="גישה מיידית למשחקים ללא הורדה">
+            <div class="index-features-card-image-overlay"></div>
+          </div>
+          <div class="index-features-card-body">
+            <div class="index-features-card-icon" aria-hidden="true">
+              <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </div>
+            <span class="index-features-card-label">מיידי</span>
+            <h3 class="index-features-card-title">לחץ ושחק — ללא הורדות</h3>
+            <p class="index-features-card-text">אין צורך בהתקנות, אין רישום חובה. פותח את הדפדפן, בוחר משחק, ומשחק תוך שניות.</p>
+          </div>
+        </article>
+
+        <!-- Card 3: Curated Quality -->
+        <article class="index-features-card index-features-card--medium index-features-card--accent">
+          <div class="index-features-card-image-wrap index-features-card-image-wrap--short">
+            <img data-placeholder="index-features-image-3" data-context="A curated selection of premium quality game cards displayed on a sleek dark interface with star ratings and neon quality badges, representing hand-picked high-quality free games on the Mongrobsky platform" width="600" height="280" src="/assets/site-index-features-image-3.webp" alt="משחקים איכותיים שנבחרו בקפידה">
+            <div class="index-features-card-image-overlay"></div>
+          </div>
+          <div class="index-features-card-body">
+            <div class="index-features-card-icon" aria-hidden="true">
+              <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </div>
+            <span class="index-features-card-label">איכות</span>
+            <h3 class="index-features-card-title">נבחרים בקפידה, ממוינים עבורך</h3>
+            <p class="index-features-card-text">כל משחק עובר סינון לפני שמופיע בפלטפורמה — רק הטובים ביותר מגיעים אליך.</p>
+          </div>
+        </article>
+
+      </div><!-- end stack -->
+
+      <!-- Card 4: Wide — Lightweight Fun (bottom row spanning full width) -->
+      <article class="index-features-card index-features-card--wide index-features-card--subtle">
+        <div class="index-features-card-wide-inner">
+          <div class="index-features-card-wide-image">
+            <img data-placeholder="index-features-image-4" data-context="A casual gamer relaxing and smiling while playing a lightweight fun browser game on a laptop, with colorful game UI visible on screen, warm neon ambient lighting, representing easy accessible fun for casual players" width="600" height="340" src="/assets/site-index-features-image-4.webp" alt="כיף קל ונגיש לשחקנים קז׳ואל">
+            <div class="index-features-card-image-overlay"></div>
+          </div>
+          <div class="index-features-card-body index-features-card-wide-body">
+            <div class="index-features-card-icon" aria-hidden="true">
+              <svg data-element-type="icon" data-icon-type="svg" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+            </div>
+            <span class="index-features-card-label">קז׳ואל</span>
+            <h3 class="index-features-card-title">כיף קל — בדיוק כמה שצריך</h3>
+            <p class="index-features-card-text">לא צריך להיות גיימר מקצועי. המשחקים שלנו מיועדים לכולם — לרגע פנאי קצר, להפסקת צהריים, או לערב שלם של בידור. מונגרובסקי היא הפלטפורמה לכל מי שרוצה משחקי מובייל חינמיים בעברית ובידור דיגיטלי נגיש ואיכותי.</p>
+            <div class="index-features-card-stats">
+              <div class="index-features-stat">
+                <span class="index-features-stat-number">500+</span>
+                <span class="index-features-stat-label">משחקים זמינים</span>
+              </div>
+              <div class="index-features-stat-divider" aria-hidden="true"></div>
+              <div class="index-features-stat">
+                <span class="index-features-stat-number">100%</span>
+                <span class="index-features-stat-label">חינמי לחלוטין</span>
+              </div>
+              <div class="index-features-stat-divider" aria-hidden="true"></div>
+              <div class="index-features-stat">
+                <span class="index-features-stat-number">0</span>
+                <span class="index-features-stat-label">הורדות נדרשות</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div><!-- end grid -->
+  </div><!-- end container -->
+
+  <!-- Bottom divider: neon fracture line fading into next section -->
+  <div class="index-features-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1280 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="neonLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(20,230,255,0)"></stop>
+          <stop offset="20%" stop-color="rgba(20,230,255,0.7)"></stop>
+          <stop offset="50%" stop-color="rgba(255,15,123,0.8)"></stop>
+          <stop offset="80%" stop-color="rgba(20,230,255,0.6)"></stop>
+          <stop offset="100%" stop-color="rgba(20,230,255,0)"></stop>
+        </linearGradient>
+        <linearGradient id="fadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#070812" stop-opacity="0"></stop>
+          <stop offset="100%" stop-color="#070812" stop-opacity="1"></stop>
+        </linearGradient>
+      </defs>
+      <!-- Neon fracture line -->
+      <path d="M0,18 L120,18 L128,14 L200,18 L310,16 L318,12 L400,18 L520,17 L528,13 L600,18 L700,16 L712,11 L800,18 L900,17 L910,13 L1000,18 L1100,16 L1110,12 L1200,18 L1280,18" stroke="url(#neonLineGrad)" stroke-width="1.5" fill="#070812"></path>
+      <!-- Particle dots along the fracture -->
+      <circle cx="128" cy="14" r="2.5" fill="rgba(20,230,255,0.9)"></circle>
+      <circle cx="318" cy="12" r="2" fill="rgba(255,15,123,0.9)"></circle>
+      <circle cx="528" cy="13" r="2.5" fill="rgba(20,230,255,0.8)"></circle>
+      <circle cx="712" cy="11" r="3" fill="rgba(255,15,123,1)"></circle>
+      <circle cx="910" cy="13" r="2" fill="rgba(20,230,255,0.9)"></circle>
+      <circle cx="1110" cy="12" r="2.5" fill="rgba(255,15,123,0.8)"></circle>
+      <!-- Glow particles fading downward -->
+      <circle cx="128" cy="24" r="1.5" fill="rgba(20,230,255,0.4)"></circle>
+      <circle cx="318" cy="28" r="1" fill="rgba(255,15,123,0.35)"></circle>
+      <circle cx="528" cy="32" r="1.5" fill="rgba(20,230,255,0.25)"></circle>
+      <circle cx="712" cy="36" r="2" fill="rgba(255,15,123,0.3)"></circle>
+      <circle cx="910" cy="30" r="1" fill="rgba(20,230,255,0.2)"></circle>
+      <circle cx="1110" cy="26" r="1.5" fill="rgba(255,15,123,0.25)"></circle>
+      <!-- Fade-to-dark fill at bottom -->
+      <rect x="0" y="20" width="1280" height="40" fill="url(#fadeDown)"></rect>
+    </svg>
+  </div>
+
+</section>
+
+<section class="index-showcase-section" data-layout-spec="בית-showcase" dir="rtl">
+  <!-- Background decorative layers -->
+  <div class="showcase-bg-layer" aria-hidden="true"></div>
+  <div class="showcase-noise-layer" aria-hidden="true"></div>
+
+  <div class="showcase-container">
+    <!-- Section Header -->
+    <header class="showcase-header">
+      <div class="showcase-label">
+        <span class="showcase-label-dot"></span>
+        <span>משחקים חינמיים אונליין</span>
+      </div>
+      <h2 class="showcase-title">עולם שלם של <span class="showcase-title-accent">הרפתקאות</span><br>בכל ז'אנר שתאהב</h2>
+      <p class="showcase-subtitle">ממשחקי ארקייד מהירים ועד פאזלים מאתגרים, מרוצי מכוניות לוהטים ועד אסטרטגיה עמוקה — מונגרובסקי מביאה לך את הכיף הדיגיטלי הטוב ביותר, בחינם לגמרי.</p>
+    </header>
+
+    <!-- Game Cards Grid -->
+    <div class="showcase-grid">
+
+      <!-- Featured Card (full-width top row) -->
+      <article class="showcase-card showcase-card--featured">
+        <div class="showcase-card-img-wrap">
+          <img data-placeholder="index-showcase-image-1" data-context="Cinematic panoramic banner for a featured online action game — dramatic neon-lit battlefield with glowing cyan and pink energy effects, dark atmospheric environment, explosive particles and light beams, ultra-wide gaming promotional artwork style" width="1200" height="480" src="/assets/site-index-showcase-image-1.webp" alt="משחק הפעולה המומלץ של מונגרובסקי">
+          <div class="showcase-card-img-overlay"></div>
+        </div>
+        <div class="showcase-card-body showcase-card-body--featured">
+          <div class="showcase-meta">
+            <span class="showcase-badge showcase-badge--hot">🔥 מומלץ</span>
+            <span class="showcase-genre-tag">אקשן</span>
+          </div>
+          <h3 class="showcase-card-title">נוביה: מלחמת הצללים</h3>
+          <p class="showcase-card-desc">צלול לתוך עולם פוסט-אפוקליפטי מרהיב. לחם, שרוד, ונצח — כל זה ישירות בדפדפן שלך, בלי הורדות ובלי עלויות. מהמשחקים החינמיים הפופולריים ביותר בישראל.</p>
+          <a href="/games" class="btn-primary showcase-cta">שחק עכשיו <i class="fas fa-play" aria-hidden="true"></i></a>
+        </div>
+      </article>
+
+      <!-- Bottom 2x2 grid -->
+      <div class="showcase-sub-grid">
+
+        <!-- Card 2: Puzzle -->
+        <article class="showcase-card showcase-card--small">
+          <div class="showcase-card-img-wrap showcase-card-img-wrap--small">
+            <img data-placeholder="index-showcase-image-2" data-context="Colorful mind-bending puzzle game screenshot — glowing geometric shapes, neon grid patterns, brain-teaser visual with vibrant colors on dark background, casual gaming art style" width="600" height="340" src="/assets/site-index-showcase-image-2.webp" alt="משחק פאזל מאתגר">
+            <div class="showcase-card-img-overlay"></div>
+          </div>
+          <div class="showcase-card-body">
+            <div class="showcase-meta">
+              <span class="showcase-badge showcase-badge--new">חדש</span>
+              <span class="showcase-genre-tag">פאזל</span>
+            </div>
+            <h3 class="showcase-card-title">קוביות הנצח</h3>
+            <p class="showcase-card-desc">אתגר את המוח שלך עם פאזלים תלת-ממדיים ממכרים. מאות שלבים לגילוי.</p>
+            <a href="/games" class="showcase-link">שחק חינם <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+        <!-- Card 3: Racing -->
+        <article class="showcase-card showcase-card--small">
+          <div class="showcase-card-img-wrap showcase-card-img-wrap--small">
+            <img data-placeholder="index-showcase-image-3" data-context="High-speed racing game screenshot — futuristic neon race track at night, glowing car with motion blur trails, cyberpunk city backdrop, fast-paced arcade racing game art" width="600" height="340" src="/assets/site-index-showcase-image-3.webp" alt="משחק מירוצים מהיר">
+            <div class="showcase-card-img-overlay"></div>
+          </div>
+          <div class="showcase-card-body">
+            <div class="showcase-meta">
+              <span class="showcase-badge showcase-badge--popular">פופולרי</span>
+              <span class="showcase-genre-tag">מירוצים</span>
+            </div>
+            <h3 class="showcase-card-title">טורבו נייט</h3>
+            <p class="showcase-card-desc">מירוצי לילה בעיר ניאון. בחר רכב, שדרג, ותחרה מול שחקנים מכל העולם.</p>
+            <a href="/games" class="showcase-link">שחק חינם <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+        <!-- Card 4: Arcade -->
+        <article class="showcase-card showcase-card--small">
+          <div class="showcase-card-img-wrap showcase-card-img-wrap--small">
+            <img data-placeholder="index-showcase-image-4" data-context="Retro-style arcade game screenshot — pixelated colorful characters, bright cheerful colors, classic arcade aesthetic with modern glow effects, fun casual game art" width="600" height="340" src="/assets/site-index-showcase-image-4.webp" alt="משחק ארקייד קלאסי">
+            <div class="showcase-card-img-overlay"></div>
+          </div>
+          <div class="showcase-card-body">
+            <div class="showcase-meta">
+              <span class="showcase-badge showcase-badge--hot">🕹️ ארקייד</span>
+              <span class="showcase-genre-tag">קלאסי</span>
+            </div>
+            <h3 class="showcase-card-title">פיקסל ראש</h3>
+            <p class="showcase-card-desc">הנוסטלגיה חוזרת! ארקייד רטרו עם גרפיקה מודרנית שתשאיר אותך דבוק למסך.</p>
+            <a href="/games" class="showcase-link">שחק חינם <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+        <!-- Card 5: Strategy -->
+        <article class="showcase-card showcase-card--small">
+          <div class="showcase-card-img-wrap showcase-card-img-wrap--small">
+            <img data-placeholder="index-showcase-image-5" data-context="Epic strategy game screenshot — dark fantasy map with glowing territories, armies and fortresses, rich deep purple and gold color palette, cinematic overhead view of a strategic war game" width="600" height="340" src="/assets/site-index-showcase-image-5.webp" alt="משחק אסטרטגיה אפי">
+            <div class="showcase-card-img-overlay"></div>
+          </div>
+          <div class="showcase-card-body">
+            <div class="showcase-meta">
+              <span class="showcase-badge showcase-badge--new">אסטרטגיה</span>
+              <span class="showcase-genre-tag">מלחמה</span>
+            </div>
+            <h3 class="showcase-card-title">אימפריה בוערת</h3>
+            <p class="showcase-card-desc">בנה צבאות, כבוש ממלכות ושלוט בעולם שלם. אסטרטגיה עמוקה ללא תשלום.</p>
+            <a href="/games" class="showcase-link">שחק חינם <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+          </div>
+        </article>
+
+      </div><!-- /.showcase-sub-grid -->
+    </div><!-- /.showcase-grid -->
+
+    <!-- Bottom CTA strip -->
+    <div class="showcase-footer-cta">
+      <span class="showcase-footer-text">גלה עוד מאות משחקי מובייל חינמיים בעברית</span>
+      <a href="/games" class="btn-secondary">לכל המשחקים <i class="fas fa-gamepad" aria-hidden="true"></i></a>
+    </div>
+  </div>
+
+  <!-- Bottom divider: warm gold radial haze + curved cut into lighter review section -->
+  <div class="showcase-divider-wrapper" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 110" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="goldHaze" cx="50%" cy="100%" r="60%" fx="50%" fy="100%">
+          <stop offset="0%" stop-color="rgba(255,200,87,0.18)"></stop>
+          <stop offset="100%" stop-color="rgba(255,200,87,0)"></stop>
+        </radialGradient>
+      </defs>
+      <!-- Gold radial haze layer -->
+      <ellipse cx="720" cy="110" rx="680" ry="80" fill="url(#goldHaze)"></ellipse>
+      <!-- Curved cut path filling the bottom, color matches next section (bg-light) -->
+      <path d="M0,110 L0,68 Q360,22 720,38 Q1080,54 1440,18 L1440,110 Z" fill="#F3F6FA"></path>
+    </svg>
+  </div>
+</section>
+
+<section class="index-reviews-section" data-layout-spec="בית-reviews" dir="rtl">
+  <div class="index-reviews-container">
+
+    <!-- Section Header -->
+    <div class="index-reviews-header">
+      <span class="index-reviews-eyebrow">מה אומרים השחקנים</span>
+      <h2 class="index-reviews-title">הפלטפורמה שכולם חוזרים אליה</h2>
+      <p class="index-reviews-subtitle">משחקים חינמיים אונליין שנגישים לכולם — בלי הורדות, בלי עלויות, רק כיף אמיתי. אלפי שחקנים כבר גילו את מונגרובסקי.</p>
+      <div class="index-reviews-accent-line" aria-hidden="true"></div>
+    </div>
+
+    <!-- Review Cards -->
+    <div class="index-reviews-grid">
+
+      <!-- Card 1 -->
+      <article class="index-review-card index-review-card--elevated">
+        <div class="index-review-card-inner">
+          <div class="index-review-quote-mark" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="36" height="28" viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 28V17.6C0 12.267 1.467 8.133 4.4 5.2C7.333 2.267 11.6 0.533 17.2 0L18.4 3.2C15.333 3.867 13.067 5.067 11.6 6.8C10.133 8.533 9.4 10.667 9.4 13.2H16.4V28H0ZM19.6 28V17.6C19.6 12.267 21.067 8.133 24 5.2C26.933 2.267 31.2 0.533 36.8 0L38 3.2C34.933 3.867 32.667 5.067 31.2 6.8C29.733 8.533 29 10.667 29 13.2H36V28H19.6Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <div class="index-review-stars" aria-label="5 כוכבים">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <blockquote class="index-review-text">
+            "מצאתי את מונגרובסקי לפני כמה חודשים ומאז אני חוזר כל יום. יש כאן מגוון עצום של משחקים חינמיים — מהירים, כיפיים, ולא צריך להתקין כלום. זה בדיוק מה שחיפשתי."
+          </blockquote>
+          <footer class="index-review-author">
+            <div class="index-review-avatar" aria-hidden="true">ד</div>
+            <div class="index-review-author-info">
+              <span class="index-review-name">דניאל מ.</span>
+              <span class="index-review-role">שחקן קבוע</span>
+            </div>
+          </footer>
+        </div>
+        <div class="index-review-card-accent" aria-hidden="true"></div>
+      </article>
+
+      <!-- Card 2 (center, elevated) -->
+      <article class="index-review-card index-review-card--center">
+        <div class="index-review-card-inner">
+          <div class="index-review-quote-mark" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="36" height="28" viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 28V17.6C0 12.267 1.467 8.133 4.4 5.2C7.333 2.267 11.6 0.533 17.2 0L18.4 3.2C15.333 3.867 13.067 5.067 11.6 6.8C10.133 8.533 9.4 10.667 9.4 13.2H16.4V28H0ZM19.6 28V17.6C19.6 12.267 21.067 8.133 24 5.2C26.933 2.267 31.2 0.533 36.8 0L38 3.2C34.933 3.867 32.667 5.067 31.2 6.8C29.733 8.533 29 10.667 29 13.2H36V28H19.6Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <div class="index-review-stars" aria-label="5 כוכבים">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <blockquote class="index-review-text index-review-text--large">
+            "הילדים שלי מבלים שעות על האתר הזה ואני לגמרי רגועה — תוכן איכותי, בחינם, בעברית. הגישה קלה ומהירה, ממש אין כמו מונגרובסקי למשחקי מובייל חינמיים בעברית."
+          </blockquote>
+          <footer class="index-review-author">
+            <div class="index-review-avatar index-review-avatar--secondary" aria-hidden="true">מ</div>
+            <div class="index-review-author-info">
+              <span class="index-review-name">מיכל ר.</span>
+              <span class="index-review-role">אמא לשני גיימרים</span>
+            </div>
+          </footer>
+        </div>
+        <div class="index-review-card-accent index-review-card-accent--secondary" aria-hidden="true"></div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="index-review-card index-review-card--low">
+        <div class="index-review-card-inner">
+          <div class="index-review-quote-mark" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" width="36" height="28" viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 28V17.6C0 12.267 1.467 8.133 4.4 5.2C7.333 2.267 11.6 0.533 17.2 0L18.4 3.2C15.333 3.867 13.067 5.067 11.6 6.8C10.133 8.533 9.4 10.667 9.4 13.2H16.4V28H0ZM19.6 28V17.6C19.6 12.267 21.067 8.133 24 5.2C26.933 2.267 31.2 0.533 36.8 0L38 3.2C34.933 3.867 32.667 5.067 31.2 6.8C29.733 8.533 29 10.667 29 13.2H36V28H19.6Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <div class="index-review-stars" aria-label="5 כוכבים">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <blockquote class="index-review-text">
+            "גיליתי כאן משחקים שלא הכרתי ועכשיו אני ממליץ לכל החברים. הניווט פשוט, הכל עובד חלק בדפדפן בלי בעיות. אתר מעולה לכל מי שרוצה לשחק בחינם."
+          </blockquote>
+          <footer class="index-review-author">
+            <div class="index-review-avatar index-review-avatar--accent" aria-hidden="true">י</div>
+            <div class="index-review-author-info">
+              <span class="index-review-name">יונתן ש.</span>
+              <span class="index-review-role">גיימר קז'ואל</span>
+            </div>
+          </footer>
+        </div>
+        <div class="index-review-card-accent" aria-hidden="true"></div>
+      </article>
+
+    </div>
+    <!-- End Review Cards -->
+
+    <!-- Trust Strip -->
+    <div class="index-reviews-trust-strip">
+      <div class="index-trust-item">
+        <span class="index-trust-number">12,000+</span>
+        <span class="index-trust-label">שחקנים פעילים</span>
+      </div>
+      <div class="index-trust-divider" aria-hidden="true"></div>
+      <div class="index-trust-item">
+        <span class="index-trust-number">200+</span>
+        <span class="index-trust-label">משחקים זמינים</span>
+      </div>
+      <div class="index-trust-divider" aria-hidden="true"></div>
+      <div class="index-trust-item">
+        <span class="index-trust-number">100%</span>
+        <span class="index-trust-label">חינם לחלוטין</span>
+      </div>
+      <div class="index-trust-divider" aria-hidden="true"></div>
+      <div class="index-trust-item">
+        <span class="index-trust-number">4.9 ★</span>
+        <span class="index-trust-label">דירוג ממוצע</span>
+      </div>
+    </div>
+    <!-- End Trust Strip -->
+
+  </div>
+
+  <!-- Bottom Wave Divider to dark CTA -->
+  <div class="index-reviews-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,90 L0,48 Q60,38 120,50 T240,42 Q300,52 360,40 T480,46 Q540,36 600,50 T720,38 Q780,48 840,36 T960,44 Q1020,34 1080,48 T1200,38 Q1260,46 1320,36 T1440,44 L1440,90 Z" fill="#070812"></path>
+      <path d="M0,52 Q60,42 120,54 T240,46 Q300,56 360,44 T480,50 Q540,40 600,54 T720,42 Q780,52 840,40 T960,48 Q1020,38 1080,52 T1200,42 Q1260,50 1320,40 T1440,48" fill="#070812" stroke="rgba(0,212,255,0.55)" stroke-width="1.5"></path>
+    </svg>
+  </div>
+
+</section>
+
+<section class="index-cta-section" data-layout-spec="בית-cta" dir="rtl">
+  <!-- Ambient glow orbs -->
+  <div class="index-cta-glow-orb index-cta-glow-primary" aria-hidden="true"></div>
+  <div class="index-cta-glow-orb index-cta-glow-secondary" aria-hidden="true"></div>
+  <div class="index-cta-glow-btn" aria-hidden="true"></div>
+
+  <!-- Noise texture overlay -->
+  <div class="index-cta-noise" aria-hidden="true"></div>
+
+  <!-- Content -->
+  <div class="index-cta-container">
+    <div class="index-cta-eyebrow">
+      <span class="index-cta-badge">מונגרובסקי</span>
+    </div>
+    <h2 class="index-cta-heading">מוכנים לשחק? אנחנו כאן בשבילכם</h2>
+    <p class="index-cta-body">יש לכם שאלות, רעיונות לשיתוף פעולה, או שאתם פשוט רוצים לדעת עוד על משחקים חינמיים אונליין? צוות מונגרובסקי זמין לכם — בין אם אתם שחקנים סקרנים, מפתחים, או שותפים פוטנציאליים.</p>
+    <div class="index-cta-actions">
+      <a href="/contact" class="index-cta-btn btn-primary">צרו קשר עכשיו</a>
+    </div>
+    <p class="index-cta-subtext">תמיכה · שיתופי פעולה · שאלות כלליות</p>
+  </div>
+
+  <!-- Divider rule -->
+  <div class="index-cta-rule" aria-hidden="true"></div>
+</section>
+  </main>
+  
+  <footer class="site-footer" dir="rtl">
+  <div class="footer-glow-top"></div>
+  <div class="footer-container">
+    <div class="footer-top">
+      <!-- Company Info -->
+      <div class="footer-col footer-brand">
+        <img src="/assets/logo.webp" alt="מונגרובסקי" class="logo">
+        <p class="footer-tagline">הפלטפורמה הפרימיום למשחקים דיגיטליים ובידור אונליין. חווית גיימינג ברמה אחרת.</p>
+        <div class="footer-social">
+          <a href="[facebook_handle]" aria-label="Facebook" class="social-link"><i class="fab fa-facebook-f"></i></a>
+          <a href="[instagram_handle]" aria-label="Instagram" class="social-link"><i class="fab fa-instagram"></i></a>
+          <a href="[whatsapp_handle]" aria-label="WhatsApp" class="social-link"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <!-- Quick Links -->
+      <div class="footer-col">
+        <h3 class="footer-heading"><span class="heading-accent"></span>ניווט מהיר</h3>
+        <ul class="footer-links">
+          <li><a href="/features"><i class="fas fa-chevron-left link-arrow"></i>תכונות</a></li>
+          <li><a href="/about"><i class="fas fa-chevron-left link-arrow"></i>אודות</a></li>
+          <li><a href="/contact"><i class="fas fa-chevron-left link-arrow"></i>צור קשר</a></li>
+        </ul>
+      </div>
+      <!-- Contact Info -->
+      <div class="footer-col">
+        <h3 class="footer-heading"><span class="heading-accent"></span>צור קשר</h3>
+        <ul class="footer-contact">
+          <li>
+            <span class="contact-icon"><i class="fas fa-envelope"></i></span>
+            <span class="contact-text"><a href="mailto:[business_email]">[business_email]</a></span>
+          </li>
+          <li>
+            <span class="contact-icon"><i class="fas fa-phone"></i></span>
+            <span class="contact-text"><a href="tel:[business_phone]">[business_phone]</a></span>
+          </li>
+          <li><a href="/"><span class="contact-icon"><i class="fas fa-map-marker-alt"></i></span>
+            <span class="contact-text">[business_address]</span></a></li>
+        </ul>
+      </div>
+      <!-- Neon Badge / Extra Column -->
+      <div class="footer-col footer-badge-col">
+        <div class="footer-badge">
+          <div class="badge-icon"><i class="fas fa-gamepad"></i></div>
+          <div class="badge-text">משחקים בחינם</div>
+          <div class="badge-sub">ללא הורדות · ללא תשלום</div>
+        </div>
+        <div class="footer-badge footer-badge--pink">
+          <div class="badge-icon"><i class="fas fa-bolt"></i></div>
+          <div class="badge-text">זמין 24/7</div>
+          <div class="badge-sub">בכל מכשיר · בכל מקום</div>
+        </div>
+      </div>
+    </div>
+    <!-- Divider -->
+    <div class="footer-divider"></div>
+    <!-- Bottom Bar -->
+    <div class="footer-bottom">
+      <div class="footer-copyright">© 2026 מונגרובסקי. כל הזכויות שמורות.</div>
+      <div class="footer-legal">
+        <a href="/privacy">מדיניות פרטיות</a>
+        <span class="legal-sep"></span>
+        <a href="/terms">תנאי שימוש</a>
+        <span class="legal-sep"></span>
+        <a href="/accessibility">נגישות</a>
+        <span class="legal-sep"></span>
+        <a href="https://zappy5.com" target="_blank" class="zappy-attribution">נוצר באמצעות Zappy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+  
+  <a href="https://wa.me/[whatsapp_handle]" class="whatsapp-float" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+  
+  <div data-integration="accessibility:toolbar"></div>
+
+    <script src="/script.js"></script>
+
+    <script id="zappy-mobile-submenu-script">
+    (function() {
+      function initMobileSubmenuToggles() {
+        if (window.innerWidth > 768) {
+          document.querySelectorAll('.mobile-submenu-toggle').forEach(function(btn) { btn.remove(); });
+          document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) { menu.classList.remove('mobile-expanded'); });
+          return;
+        }
+        var items = document.querySelectorAll('.nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu)');
+        items.forEach(function(li) {
+          if (li.querySelector('.mobile-submenu-toggle')) return;
+          var submenu = li.querySelector('.sub-menu');
+          var parentLink = li.querySelector(':scope > a');
+          if (!submenu || !parentLink) return;
+          var toggleBtn = document.createElement('button');
+          toggleBtn.className = 'mobile-submenu-toggle';
+          toggleBtn.setAttribute('aria-label', 'Toggle submenu');
+          toggleBtn.setAttribute('type', 'button');
+          parentLink.insertAdjacentElement('afterend', toggleBtn);
+          toggleBtn.addEventListener('click', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) {
+              if (menu !== submenu) { menu.classList.remove('mobile-expanded'); var t = menu.parentElement.querySelector('.mobile-submenu-toggle'); if(t) t.classList.remove('expanded'); }
+            });
+            submenu.classList.toggle('mobile-expanded');
+            toggleBtn.classList.toggle('expanded');
+          });
+        });
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initMobileSubmenuToggles); }
+      else { initMobileSubmenuToggles(); }
+      var resizeTimer; window.addEventListener('resize', function() { clearTimeout(resizeTimer); resizeTimer = setTimeout(initMobileSubmenuToggles, 250); });
+      // Re-initialize when mobile menu becomes visible (MutationObserver)
+      var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'attributes') {
+            var target = mutation.target;
+            if (target.classList && (target.classList.contains('active') || target.classList.contains('open'))) {
+              setTimeout(initMobileSubmenuToggles, 100);
+            }
+          }
+        });
+      });
+      setTimeout(function() {
+        document.querySelectorAll('.mobile-menu, .nav-menu, #navMenu, nav').forEach(function(menu) {
+          observer.observe(menu, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+      }, 500);
+    })();
+    </script>
+
+    <script id="zappy-navbar-scroll-effect">
+    (function(){
+      var nb=document.querySelector('nav.navbar,.navbar:not(.zappy-catalog-menu)');
+      var cm=document.querySelector('.zappy-catalog-menu,#zappy-catalog-menu');
+      if(!nb)return;
+      var fb='rgba(243,246,250,0.85)';
+      var th=60;
+      var rs=getComputedStyle(document.documentElement);
+      var td=rs.getPropertyValue('--text-dark').trim()||'#1a1a1a';
+      var tl=rs.getPropertyValue('--text-light').trim()||'#ffffff';
+      var st=true?td:tl;
+      nb.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease,box-shadow 0.3s ease';
+      if(cm)cm.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease';
+      var neSel='a,.navbar-brand,.navbar-brand a,.dropdown-toggle,.mobile-toggle,.phone-header-btn,.mobile-hamburger-btn,.mobile-close-btn,.mobile-submenu-toggle,.nav-link';
+      var skipCls=['cart-link','login-link','nav-search-toggle','search-toggle'];
+      function sTC(c,clr){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){var sk=false;if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu')){sk=true;}for(var j=0;j<skipCls.length;j++){if(els[i].classList.contains(skipCls[j])){sk=true;break;}}if(!sk)els[i].style.setProperty('color',clr,'important');}}
+      function cTC(c){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu'))continue;els[i].style.removeProperty('color');}}
+      function applyScrolled(){
+        nb.classList.add('scrolled');
+        if(window.innerWidth>768){
+          nb.style.setProperty('--frosted-text',st);
+          nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('background-color',fb,'important');
+          nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+        }
+        if(cm){cm.classList.add('scrolled');if(window.innerWidth>768){cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}}
+      }
+      function onS(){
+        if(window._zappyNavNoDarkHero) return;
+        if(window.innerWidth<=768){nb.classList.remove('scrolled');cTC(nb);if(cm){cm.classList.remove('scrolled');cTC(cm);}return;}
+        var y=window.scrollY||window.pageYOffset;
+        if(y>th){
+          nb.classList.add('scrolled');nb.style.setProperty('background-color',fb,'important');nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('--frosted-text',st);nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+          if(cm){cm.classList.add('scrolled');cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}
+        }else{
+          nb.classList.remove('scrolled');nb.style.setProperty('background-color','transparent','important');nb.style.removeProperty('background-image');
+          nb.style.removeProperty('--frosted-text');nb.style.backdropFilter='none';nb.style.webkitBackdropFilter='none';nb.style.boxShadow='none';
+          cTC(nb);
+          if(cm){cm.classList.remove('scrolled');cm.style.setProperty('background','transparent','important');cm.style.setProperty('backdrop-filter','none','important');cm.style.setProperty('-webkit-backdrop-filter','none','important');cTC(cm);}
+        }
+      }
+      function sLum(rv,gv,bv){rv/=255;gv/=255;bv/=255;rv=rv<=0.03928?rv/12.92:Math.pow((rv+0.055)/1.055,2.4);gv=gv<=0.03928?gv/12.92:Math.pow((gv+0.055)/1.055,2.4);bv=bv<=0.03928?bv/12.92:Math.pow((bv+0.055)/1.055,2.4);return 0.2126*rv+0.7152*gv+0.0722*bv;}
+      window.addEventListener('scroll',onS,{passive:true});
+      window.addEventListener('resize',onS,{passive:true});
+      onS();
+      var heroEl=document.querySelector('section[class*="hero"],[data-hero-type],main>section:first-child');
+      var hasDH=false;
+      if(heroEl){var hCs=getComputedStyle(heroEl);var hBI=hCs.backgroundImage;if(hBI&&hBI!=='none'){if(hBI.indexOf('url(')!==-1){var hM2=hCs.backgroundColor.match(/\d+/g);if(hM2&&hM2.length>=3){hasDH=sLum(parseInt(hM2[0]),parseInt(hM2[1]),parseInt(hM2[2]))<0.4;}else{hasDH=true;}}else if(hBI.indexOf('gradient')!==-1){var cM=hBI.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g);if(cM&&cM.length>0){var tLm=0;for(var ci=0;ci<cM.length;ci++){var pts=cM[ci].match(/\d+/g);tLm+=sLum(parseInt(pts[0]),parseInt(pts[1]),parseInt(pts[2]));}hasDH=(tLm/cM.length)<0.4;}else{hasDH=true;}}else{hasDH=true;}}else{var hM=hCs.backgroundColor.match(/\d+/g);if(hM&&hM.length>=3){hasDH=sLum(parseInt(hM[0]),parseInt(hM[1]),parseInt(hM[2]))<0.4;}}}
+      if(!hasDH){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS);applyScrolled();window._zappyNavNoDarkHero=true;}
+    })();
+    </script>
+
+    <script id="zappy-mobile-lang-menu-script">
+    (function() {
+      function initMobileLangMenu() {
+        if (window.innerWidth > 768) {
+          var existingMenu = document.querySelector('.mobile-lang-menu');
+          if (existingMenu) existingMenu.remove();
+          return;
+        }
+        if (document.querySelector('.mobile-lang-menu')) return;
+        var switcher = document.querySelector('.lang-switcher');
+        if (!switcher) return;
+        var dropdown = switcher.querySelector('.lang-switcher-dropdown');
+        if (!dropdown) return;
+        var options = dropdown.querySelectorAll('.lang-option');
+        if (options.length === 0) return;
+        var navMenu = document.getElementById('navMenu') || document.querySelector('.nav-menu') || document.querySelector('nav ul');
+        if (!navMenu) return;
+        var currentLang = document.documentElement.lang || 'en';
+        var langConfigs = {
+          he: {name:'עברית',flag:'https://api.iconify.design/circle-flags/il.svg'},
+          en: {name:'English',flag:'https://api.iconify.design/circle-flags/us.svg'},
+          ar: {name:'العربية',flag:'https://api.iconify.design/circle-flags/sa.svg'},
+          fr: {name:'Français',flag:'https://api.iconify.design/circle-flags/fr.svg'},
+          es: {name:'Español',flag:'https://api.iconify.design/circle-flags/es.svg'},
+          de: {name:'Deutsch',flag:'https://api.iconify.design/circle-flags/de.svg'},
+          ru: {name:'Русский',flag:'https://api.iconify.design/circle-flags/ru.svg'},
+          zh: {name:'中文',flag:'https://api.iconify.design/circle-flags/cn.svg'},
+          ja: {name:'日本語',flag:'https://api.iconify.design/circle-flags/jp.svg'},
+          pt: {name:'Português',flag:'https://api.iconify.design/circle-flags/br.svg'},
+          it: {name:'Italiano',flag:'https://api.iconify.design/circle-flags/it.svg'},
+          ko: {name:'한국어',flag:'https://api.iconify.design/circle-flags/kr.svg'}
+        };
+        var container = document.createElement('div');
+        container.className = 'mobile-lang-menu';
+        var currentConfig = langConfigs[currentLang] || {name:currentLang,flag:''};
+        var toggleBtn = document.createElement('button');
+        toggleBtn.className = 'mobile-lang-toggle';
+        toggleBtn.type = 'button';
+        var currentFlagHtml = currentConfig.flag ? '<img src="' + currentConfig.flag + '" width="20" height="20" alt="" style="border-radius:50%;margin-right:8px;margin-left:8px;">' : '';
+        toggleBtn.innerHTML = currentFlagHtml + currentConfig.name;
+        container.appendChild(toggleBtn);
+        var optionsDiv = document.createElement('div');
+        optionsDiv.className = 'mobile-lang-options';
+        var currentLink = document.createElement('a');
+        currentLink.className = 'mobile-lang-option active';
+        currentLink.href = '#';
+        currentLink.innerHTML = currentFlagHtml + currentConfig.name;
+        optionsDiv.appendChild(currentLink);
+        options.forEach(function(opt) {
+          var link = document.createElement('a');
+          link.className = 'mobile-lang-option';
+          link.href = opt.getAttribute('href');
+          link.innerHTML = opt.innerHTML;
+          optionsDiv.appendChild(link);
+        });
+        container.appendChild(optionsDiv);
+        navMenu.appendChild(container);
+        toggleBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleBtn.classList.toggle('expanded');
+          optionsDiv.classList.toggle('expanded');
+        });
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initMobileLangMenu); }
+      else { initMobileLangMenu(); }
+      window.addEventListener('resize', function() { clearTimeout(window._mlrt); window._mlrt = setTimeout(initMobileLangMenu, 250); });
+    })();
+    </script>
+</body>
+</html>
